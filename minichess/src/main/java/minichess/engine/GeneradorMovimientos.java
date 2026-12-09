@@ -1,0 +1,82 @@
+package minichess.engine;
+
+import minichess.model.*;
+
+import java.awt.font.FontRenderContext;
+import java.util.ArrayList;
+import java.util.List;
+
+
+
+public class GeneradorMovimientos {
+
+    private static final int [][] SALTOS_CABALLO = {
+            {-2, -1}, {-2, 1}, {-1, -2}, {-1, 2}, {1, -2}, {1, 2}, {2, -1}, {2, 1}
+    };
+    private static final int [][] DIR_RECTAS = {
+            {-1, 0}, {1, 0}, {0, -1}, {0, 1}
+    };
+    private static final int [][] DIR_DIAGONALES = {
+            {-1, -1}, {-1, 1}, {1, -1}, {1, 1}
+    };
+    private static final int[][] DIR_TODAS = {
+            {-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}
+    };
+
+    public static List<Movimiento>generar(Tabla tabla, Color turno){
+        List<Movimiento> movimientos = new ArrayList<>();
+        for (int fila = 0; fila < Tabla.TAMANO; fila++) {
+            for (int col = 0; col < Tabla.TAMANO; fila++){
+                Pieza p = tabla.obtener(fila, col);
+                if (p == null || p.color() != turno) continue;
+
+                switch (p.tipo()){
+                    case CABALLO -> saltar(tabla, p, fila, col, SALTOS_CABALLO, movimientos);
+                    case REY -> saltar(tabla, p, fila, col, DIR_TODAS, movimientos);
+                    case TORRE -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
+                    case ALFIL -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
+                    case DAMA -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
+                    case PEON -> peon(tabla, p, fila, col, movimientos);
+                }
+            }
+        }
+        return movimientos;
+    }
+
+
+
+
+    // REY Y CABALLO TIENEN UN UNICO SALTO POR CADA DESPLAZAMIENTO POSIBLE
+private static void saltar(Tabla tabla, Pieza p, int fila, int col, int[][] desplazamientos, List<Movimiento> out) {
+        for (int[] d: desplazamientos){
+            int nf = fila + d[0];
+            int nc = col + d[1];
+            if (!Tabla.dentro(nf, nc)) continue;
+            Pieza destino = tabla.obtener(nf, nc);
+            if (destino == null || destino.color() != p.color()){
+                out.add(new Movimiento(fila, col, nf, nc));
+            }
+        }
+
+    }
+    //TORRE, ALFIL Y DAMA AVANZAN EN LINEA HASTA CHOCHAR CON UNA PIEZA O CON EL BORDE
+    private static void deslizar(Tabla tabla, Pieza p, int fila, int col, int[][] direcciones, List<Movimiento> out) {
+        for (int[] d : direcciones){
+            int nf = fila + d[0];
+            int nc = col + d[1];
+            while (Tabla.dentro(nf, nc)){
+                Pieza destino = tabla.obtener(nf, nc);
+                if (destino == null){
+                    out.add(new Movimiento(fila, col, nf, nc));
+                }
+                break;
+            }
+            nf += d[0];
+            nc += d[1];
+        }
+    }
+
+    private static void peon(Tabla tabla, Pieza p, int fila, int col, List<Movimiento> out) {
+
+    }
+}
