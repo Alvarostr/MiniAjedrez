@@ -26,7 +26,7 @@ public class GeneradorMovimientos {
     public static List<Movimiento>generar(Tabla tabla, Color turno){
         List<Movimiento> movimientos = new ArrayList<>();
         for (int fila = 0; fila < Tabla.TAMANO; fila++) {
-            for (int col = 0; col < Tabla.TAMANO; fila++){
+            for (int col = 0; col < Tabla.TAMANO; col++){
                 Pieza p = tabla.obtener(fila, col);
                 if (p == null || p.color() != turno) continue;
 
@@ -77,6 +77,20 @@ private static void saltar(Tabla tabla, Pieza p, int fila, int col, int[][] desp
     }
 
     private static void peon(Tabla tabla, Pieza p, int fila, int col, List<Movimiento> out) {
+       int dir = (p.color() == Color.BLANCAS) ? -1 :  1;
+       int nf = fila + dir;
+       if (!Tabla.dentro(nf,col))return;
 
+       if (tabla.obtener(nf,col) == null){
+           out.add(new Movimiento(fila, col, nf, col));
+       }
+       for (int dc = -1; dc <= 1; dc += 2 ) {
+           int nc = col + dc;
+           if (!Tabla.dentro(nf, nc)) continue;
+           Pieza destino = tabla.obtener(nf, nc);
+           if (destino !=  null && destino.color() != p.color()){
+               out.add(new Movimiento(fila, col, nf, nc));
+           }
+       }
     }
 }

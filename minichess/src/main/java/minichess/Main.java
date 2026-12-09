@@ -1,5 +1,8 @@
 package minichess;
-import minichess.model.Tabla;
+
+import minichess.model.*;
+import minichess.engine.GeneradorMovimientos;
+import java.util.List;
 
 
 public class Main {
@@ -7,5 +10,9 @@ public class Main {
         Tabla tabla = new Tabla();
         tabla.posicionInicial();
         System.out.println(tabla);
+
+        List<Movimiento> movs = GeneradorMovimientos.generar(tabla, Color.BLANCAS);
+        System.out.println("\nMovimientos de las blancas: " + movs.size());
+        movs.forEach(System.out::println);
     }
 }
