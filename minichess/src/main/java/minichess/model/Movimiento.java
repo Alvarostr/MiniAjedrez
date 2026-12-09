@@ -1,4 +1,5 @@
 package minichess.model;
 
-public class Movimiento {
+public record Movimiento(int filaOrigen, int colOrigen, int filaDestino, int colDestino) {
+
 }
