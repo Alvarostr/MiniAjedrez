@@ -4,6 +4,7 @@ import minichess.model.*;
 
 import java.awt.font.FontRenderContext;
 import java.util.ArrayList;
+import java.util.IllegalFormatCodePointException;
 import java.util.List;
 
 
@@ -43,7 +44,29 @@ public class GeneradorMovimientos {
         return movimientos;
     }
 
+    //UN REY QUEDA EN JAQUE SI HAY UN MOVIMIENTO PSEUDOLEGAL DEL RIVAL TERMINA EN SU CASILLA
+public static boolean reyEnJaque(Tabla tabla, Color color){
+        int[] rey = tabla.buscarRey(color);
+        if (rey == null) return false;
+        for (Movimiento m : generar(tabla, color.opuesto())){
+            if (m.filaDestino() == rey[0] && m.colDestino() == rey[1]) return true;
+        }
+        return false;
+}
 
+   //MOVIMIENTOS QUE NO DEJAN AL REY EN JAQUE
+    public static List<Movimiento> generarLegales(Tabla tabla, Color turno){
+        List<Movimiento> legales = new ArrayList<>();
+        for (Movimiento m : generar(tabla, turno)){
+            Pieza movida = tabla.obtener(m.filaOrigen(), m.colOrigen());
+            Pieza capturada = tabla.aplicar(m);
+            if (!reyEnJaque(tabla, turno)){
+                legales.add(m);
+            }
+            tabla.deshacer(m, movida, capturada);
+        }
+        return legales;
+    }
 
 
     // REY Y CABALLO TIENEN UN UNICO SALTO POR CADA DESPLAZAMIENTO POSIBLE
@@ -68,11 +91,16 @@ private static void saltar(Tabla tabla, Pieza p, int fila, int col, int[][] desp
                 Pieza destino = tabla.obtener(nf, nc);
                 if (destino == null){
                     out.add(new Movimiento(fila, col, nf, nc));
+                }else{
+                    if (destino.color() != p.color()){
+                        out.add(new Movimiento(fila, col, nf, nc)); //AQUI LO CAPTURA
+                    }
+                    break;
                 }
-                break;
+                nf += d[0];
+                nc += d[1];
             }
-            nf += d[0];
-            nc += d[1];
+
         }
     }
 
