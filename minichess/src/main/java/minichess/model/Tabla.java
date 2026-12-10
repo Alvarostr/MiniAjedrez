@@ -1,5 +1,7 @@
 package minichess.model;
 
+import java.awt.font.FontRenderContext;
+
 public class Tabla {
     public static final int TAMANO = 5;
     private final Pieza[][] casillas = new Pieza[TAMANO][TAMANO];
@@ -23,7 +25,41 @@ public class Tabla {
             colocar(4, col, new Pieza(filaFondo[col], Color.BLANCAS));
         }
     }
+     //HACE EL MOVIMIENTO Y DEVUELVE LA PIEZA CAPTURADA (o null) SI UN PEON
+    //LLEGA AL FONDO, CORONA A  DAMA
+    public Pieza aplicar(Movimiento m){
+        Pieza movida = casillas[m.filaOrigen()][m.colOrigen()];
+        Pieza capturada = casillas[m.filaDestino()][m.colDestino()];
 
+        casillas[m.filaOrigen()][m.colOrigen()] = null;
+
+        Pieza resultado = movida;
+        if (movida.tipo() == TipoPieza.PEON){
+            int ultimaFila = (movida.color() == Color.BLANCAS) ? 0 : TAMANO - 1;
+            if (m.filaDestino() == ultimaFila){
+                resultado = new Pieza(TipoPieza.DAMA, movida.color());
+            }
+        }
+        casillas[m.filaDestino()][m.colDestino()] = resultado;
+        return capturada;
+    }
+    //REVERTIMOS UN MOVIMIENTO. NOS HACE FALTA LA PIEZA ORIGINAL Y LA CAPTURADA
+    public void deshacer(Movimiento m, Pieza movida, Pieza capturada){
+        casillas[m.filaOrigen()][m.colOrigen()] = movida;
+        casillas[m.filaDestino()][m.colDestino()] = capturada;
+    }
+    //DEVUELVE LA FILA Y COLUMNA DEL REY DE ESE COLOR O NULL SI NO ESTA
+    public int[] buscarRey(Color color){
+        for (int fila = 0; fila < TAMANO; fila++){
+            for (int col = 0; col < TAMANO; col++){
+                Pieza p = casillas[fila][col];
+                if (p != null && p.tipo() == TipoPieza.REY && p.color() == color){
+                    return new int []{fila, col};
+                }
+            }
+        }
+        return null;
+    }
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
