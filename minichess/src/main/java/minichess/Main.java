@@ -1,5 +1,6 @@
 package minichess;
 
+import minichess.engine.AlfaBeta;
 import minichess.engine.Minimax;
 import minichess.model.*;
 import minichess.engine.GeneradorMovimientos;
@@ -28,12 +29,19 @@ public class Main {
 
         Tabla juego = new Tabla();
         juego.posicionInicial();
-        for (int prof = 1; prof <= 4; prof++){
-            Minimax.Resultado r = new Minimax().mejorMovimiento(juego, Color.BLANCAS, prof);
-            System.out.println("Profundidad " + prof + " -> " + r.movimiento()
-                    + " | valor=" + r.valor() + " | nodos=" + r.nodos() + " | " + r.tiempoMs() + " ms ");
+
+            System.out.println("\n--- Comparación Minimax vs AlfaBeta (posición inicial, blancas) ---");
+            for (int prof = 1; prof <= 5; prof++) {
+                Minimax.Resultado a = new Minimax().mejorMovimiento(juego, Color.BLANCAS, prof);
+                Minimax.Resultado b = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
+                boolean igual = a.movimiento().equals(b.movimiento()) && a.valor() == b.valor();
+                System.out.println("Prof " + prof
+                        + " | Minimax: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
+                        + " | AlfaBeta: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
+                        + " | mismo resultado: " + igual);
+            }
         }
 
     }
 
-}
+
