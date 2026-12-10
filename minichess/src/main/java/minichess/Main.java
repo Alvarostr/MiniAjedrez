@@ -1,5 +1,6 @@
 package minichess;
 
+import minichess.engine.Minimax;
 import minichess.model.*;
 import minichess.engine.GeneradorMovimientos;
 import java.util.List;
@@ -25,7 +26,14 @@ public class Main {
         System.out.println("Pseudolegales: " + GeneradorMovimientos.generar(prueba, Color.BLANCAS).size());
         System.out.println("Legales: " + GeneradorMovimientos.generarLegales(prueba, Color.BLANCAS).size());
 
-        GeneradorMovimientos.generar(prueba, Color.NEGRAS).forEach(System.out::println);
+        Tabla juego = new Tabla();
+        juego.posicionInicial();
+        for (int prof = 1; prof <= 4; prof++){
+            Minimax.Resultado r = new Minimax().mejorMovimiento(juego, Color.BLANCAS, prof);
+            System.out.println("Profundidad " + prof + " -> " + r.movimiento()
+                    + " | valor=" + r.valor() + " | nodos=" + r.nodos() + " | " + r.tiempoMs() + " ms ");
+        }
+
     }
 
 }
