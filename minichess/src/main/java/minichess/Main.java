@@ -1,6 +1,7 @@
 package minichess;
 
 import minichess.engine.AlfaBeta;
+import minichess.engine.Evaluador;
 import minichess.engine.Minimax;
 import minichess.model.*;
 import minichess.engine.GeneradorMovimientos;
@@ -30,16 +31,37 @@ public class Main {
         Tabla juego = new Tabla();
         juego.posicionInicial();
 
-        System.out.println("\n--- AlfaBeta sin ordenar vs AlfaBeta ordenando ---");
-        for (int prof = 1; prof <= 6; prof++) {
-            Minimax.Resultado a = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
-            Minimax.Resultado b = new AlfaBeta(true).mejorMovimiento(juego, Color.BLANCAS, prof);
+       // System.out.println("\n--- AlfaBeta sin ordenar vs AlfaBeta ordenando ---");
+        // for (int prof = 1; prof <= 6; prof++) {
+        // Minimax.Resultado a = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
+        //  Minimax.Resultado b = new AlfaBeta(true).mejorMovimiento(juego, Color.BLANCAS, prof);
+        //  System.out.println("Prof " + prof
+        //    + " | Sin ordenar: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
+        //    + " | Ordenando: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
+        //    + " | mismo valor: " + (a.valor() == b.valor())
+        //    + " | jugadas: " + a.movimiento() + " / " + b.movimiento());
+
+        System.out.println("\n--- Evaluación material vs posicional (AlfaBeta con ordenación) ---");
+        for (int prof = 1; prof <= 5; prof++) {
+            Minimax.Resultado a = new AlfaBeta(true, false).mejorMovimiento(juego, Color.BLANCAS, prof);
+            Minimax.Resultado b = new AlfaBeta(true, true).mejorMovimiento(juego, Color.BLANCAS, prof);
             System.out.println("Prof " + prof
-                    + " | Sin ordenar: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
-                    + " | Ordenando: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
-                    + " | mismo valor: " + (a.valor() == b.valor())
-                    + " | jugadas: " + a.movimiento() + " / " + b.movimiento());
+                    + " | Material: " + a.movimiento() + " valor=" + a.valor() + " (" + a.nodos() + " nodos)"
+                    + " | Posicional: " + b.movimiento() + " valor=" + b.valor() + " (" + b.nodos() + " nodos)");
+
+            Tabla simetrica = new Tabla();
+            simetrica.posicionInicial();
+            System.out.println("Material (inicial): " + Evaluador.evaluarMaterial(simetrica, Color.BLANCAS));
+            System.out.println("Posicional (inicial): " + Evaluador.evaluar(simetrica, Color.BLANCAS));
+
+            Tabla centro = new Tabla();
+            centro.colocar(2, 2, new Pieza(TipoPieza.CABALLO, Color.BLANCAS));
+            Tabla esquina = new Tabla();
+            esquina.colocar(0, 0, new Pieza(TipoPieza.CABALLO, Color.BLANCAS));
+            System.out.println("Caballo en el centro: " + Evaluador.evaluar(centro, Color.BLANCAS));
+            System.out.println("Caballo en la esquina: " + Evaluador.evaluar(esquina, Color.BLANCAS));
         }
+
 
             }
         }

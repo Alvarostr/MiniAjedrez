@@ -11,13 +11,19 @@ public class AlfaBeta {
     private long nodos;
 
     private final boolean ordenar;
+    private final boolean posicional;
 
     public AlfaBeta() {
-        this(false);
+        this(false, false);
     }
 
     public AlfaBeta(boolean ordenar) {
+        this(ordenar, false);
+    }
+
+    public AlfaBeta(boolean ordenar, boolean posicional) {
         this.ordenar = ordenar;
+        this.posicional = posicional;
     }
     public Minimax.Resultado mejorMovimiento(Tabla tabla, Color turno, int profundidad){
         nodos = 0;
@@ -56,8 +62,12 @@ public class AlfaBeta {
             }
             return 0;
         }
-        if (profundidad == 0){
-            return Evaluador.evaluarMaterial(tabla, jugadorRaiz);
+        if (profundidad == 0) {
+            if (posicional) {
+                return Evaluador.evaluar(tabla, jugadorRaiz);
+            } else {
+                return Evaluador.evaluarMaterial(tabla, jugadorRaiz);
+            }
 
         }
         if (ordenar) OrdenadorMovimientos.ordenar(tabla, legales);
