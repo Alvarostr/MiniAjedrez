@@ -19,9 +19,11 @@ public class Minimax {
         Movimiento mejor = null;
         int mejorValor = Integer.MIN_VALUE;
 
+
         for (Movimiento m : GeneradorMovimientos.generarLegales(tabla, turno)){
             Pieza movida = tabla.obtener(m.filaOrigen(), m.colOrigen());
             Pieza capturada = tabla.aplicar(m);
+
             int valor = minimax(tabla, turno.opuesto(), turno, profundidad - 1);
             tabla.deshacer(m, movida, capturada);
 

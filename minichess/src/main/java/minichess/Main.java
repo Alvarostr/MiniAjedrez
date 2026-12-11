@@ -30,18 +30,20 @@ public class Main {
         Tabla juego = new Tabla();
         juego.posicionInicial();
 
-            System.out.println("\n--- Comparación Minimax vs AlfaBeta (posición inicial, blancas) ---");
-            for (int prof = 1; prof <= 5; prof++) {
-                Minimax.Resultado a = new Minimax().mejorMovimiento(juego, Color.BLANCAS, prof);
-                Minimax.Resultado b = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
-                boolean igual = a.movimiento().equals(b.movimiento()) && a.valor() == b.valor();
-                System.out.println("Prof " + prof
-                        + " | Minimax: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
-                        + " | AlfaBeta: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
-                        + " | mismo resultado: " + igual);
+        System.out.println("\n--- AlfaBeta sin ordenar vs AlfaBeta ordenando ---");
+        for (int prof = 1; prof <= 6; prof++) {
+            Minimax.Resultado a = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
+            Minimax.Resultado b = new AlfaBeta(true).mejorMovimiento(juego, Color.BLANCAS, prof);
+            System.out.println("Prof " + prof
+                    + " | Sin ordenar: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
+                    + " | Ordenando: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
+                    + " | mismo valor: " + (a.valor() == b.valor())
+                    + " | jugadas: " + a.movimiento() + " / " + b.movimiento());
+        }
+
             }
         }
 
-    }
+
 
 

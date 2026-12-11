@@ -10,6 +10,15 @@ public class AlfaBeta {
     private static final int MATE = 100_000;
     private long nodos;
 
+    private final boolean ordenar;
+
+    public AlfaBeta() {
+        this(false);
+    }
+
+    public AlfaBeta(boolean ordenar) {
+        this.ordenar = ordenar;
+    }
     public Minimax.Resultado mejorMovimiento(Tabla tabla, Color turno, int profundidad){
         nodos = 0;
         long inicio = System.nanoTime();
@@ -18,7 +27,11 @@ public class AlfaBeta {
         int alfa = Integer.MIN_VALUE;
         int beta = Integer.MAX_VALUE;
 
-        for (Movimiento m : GeneradorMovimientos.generarLegales(tabla, turno)){
+        List<Movimiento> movimientosRaiz = GeneradorMovimientos.generarLegales(tabla, turno);
+        if (ordenar) OrdenadorMovimientos.ordenar(tabla, movimientosRaiz);
+
+
+        for (Movimiento m : movimientosRaiz) {
             Pieza movida = tabla.obtener(m.filaOrigen(), m.colOrigen());
             Pieza capturada = tabla.aplicar(m);
             int valor = alfaBeta(tabla,turno.opuesto(), turno, profundidad - 1, alfa, beta);
@@ -45,7 +58,10 @@ public class AlfaBeta {
         }
         if (profundidad == 0){
             return Evaluador.evaluarMaterial(tabla, jugadorRaiz);
+
         }
+        if (ordenar) OrdenadorMovimientos.ordenar(tabla, legales);
+
         boolean maximiza = (turnoActual == jugadorRaiz);
 
         if (maximiza){
