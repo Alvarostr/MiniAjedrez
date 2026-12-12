@@ -1,0 +1,179 @@
+package minichess.ui;
+import minichess.engine.Algoritmo;
+import minichess.engine.GeneradorMovimientos;
+import minichess.engine.Minimax;
+import minichess.model.Movimiento;
+import minichess.model.Tabla;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingWorker;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.List;
+
+public class VentanaPrincipal extends JFrame {
+
+    private static final minichess.model.Color HUMANO = minichess.model.Color.BLANCAS;
+    private static final minichess.model.Color ORDENADOR = minichess.model.Color.NEGRAS;
+
+    private Tabla tabla;
+    private final PanelTablero panelTablero;
+    private final JComboBox<Algoritmo> comboAlgoritmo;
+    private final JComboBox<Integer> comboProfundidad;
+    private final JButton botonNueva;
+    private final JLabel etiquetaEstado;
+    private final JTextArea registro;
+
+    public VentanaPrincipal() {
+        super("Minichess - Programación Avanzada");
+
+        tabla = new Tabla();
+        tabla.posicionInicial();
+
+        panelTablero = new PanelTablero(tabla, HUMANO, m -> alMoverHumano(m));
+
+        comboAlgoritmo = new JComboBox<>(Algoritmo.values());
+        comboAlgoritmo.setSelectedItem(Algoritmo.ALFABETA_COMPLETO);
+
+        comboProfundidad = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5, 6});
+        comboProfundidad.setSelectedItem(3);
+
+        botonNueva = new JButton("Nueva partida");
+        botonNueva.addActionListener(e -> nuevaPartida());
+
+        etiquetaEstado = new JLabel("Tu turno (blancas)");
+        etiquetaEstado.setFont(etiquetaEstado.getFont().deriveFont(Font.BOLD));
+
+        registro = new JTextArea(12, 30);
+        registro.setEditable(false);
+        registro.setLineWrap(true);
+        registro.setWrapStyleWord(true);
+        registro.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+
+        JPanel controles = new JPanel(new GridLayout(0, 1, 0, 6));
+        controles.add(new JLabel("Algoritmo del ordenador:"));
+        controles.add(comboAlgoritmo);
+        controles.add(new JLabel("Profundidad de búsqueda:"));
+        controles.add(comboProfundidad);
+        controles.add(botonNueva);
+        controles.add(etiquetaEstado);
+        controles.add(new JLabel("Registro de jugadas:"));
+
+        JPanel lateral = new JPanel(new BorderLayout(0, 6));
+        lateral.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        lateral.add(controles, BorderLayout.NORTH);
+        lateral.add(new JScrollPane(registro), BorderLayout.CENTER);
+
+        setLayout(new BorderLayout());
+        add(panelTablero, BorderLayout.CENTER);
+        add(lateral, BorderLayout.EAST);
+
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        pack();
+        setLocationRelativeTo(null);
+
+        panelTablero.setActivo(true);
+    }
+
+    // Flujo de la partida
+
+    private void alMoverHumano(Movimiento m) {
+        tabla.aplicar(m);
+        panelTablero.setUltimo(m);
+        panelTablero.refrescar();
+        anotar("Tú:  " + m.notacion());
+
+        if (comprobarFin(ORDENADOR)) {
+            return;
+        }
+        moverOrdenador();
+    }
+
+    private void moverOrdenador() {
+        panelTablero.setActivo(false);
+        botonNueva.setEnabled(false);
+        etiquetaEstado.setText("El ordenador está pensando...");
+
+        final Tabla copia = tabla.copiar();
+        final Algoritmo algoritmo = (Algoritmo) comboAlgoritmo.getSelectedItem();
+        final int profundidad = (Integer) comboProfundidad.getSelectedItem();
+
+        SwingWorker<Minimax.Resultado, Void> trabajador = new SwingWorker<Minimax.Resultado, Void>() {
+            @Override
+            protected Minimax.Resultado doInBackground() {
+                return algoritmo.buscar(copia, ORDENADOR, profundidad);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    Minimax.Resultado r = get();
+                    tabla.aplicar(r.movimiento());
+                    panelTablero.setUltimo(r.movimiento());
+                    panelTablero.refrescar();
+                    anotar("PC:  " + r.movimiento().notacion()
+                            + "  valor=" + r.valor()
+                            + "  nodos=" + r.nodos()
+                            + "  " + r.tiempoMs() + " ms"
+                            + "  (prof " + profundidad + ")");
+
+                    if (!comprobarFin(HUMANO)) {
+                        etiquetaEstado.setText("Tu turno (blancas)");
+                        panelTablero.setActivo(true);
+                    }
+                } catch (Exception ex) {
+                    etiquetaEstado.setText("Error: " + ex.getMessage());
+                } finally {
+                    botonNueva.setEnabled(true);
+                }
+            }
+        };
+        trabajador.execute();
+    }
+
+    /** Comprueba si quien tiene el turno puede mover. Devuelve true si la partida ha terminado. */
+    private boolean comprobarFin(minichess.model.Color quienMueve) {
+        List<Movimiento> legales = GeneradorMovimientos.generarLegales(tabla, quienMueve);
+        boolean enJaque = GeneradorMovimientos.reyEnJaque(tabla, quienMueve);
+
+        if (legales.isEmpty()) {
+            if (enJaque) {
+                if (quienMueve == HUMANO) {
+                    etiquetaEstado.setText("Jaque mate: gana el ordenador");
+                } else {
+                    etiquetaEstado.setText("Jaque mate: ¡has ganado!");
+                }
+            } else {
+                etiquetaEstado.setText("Ahogado: tablas");
+            }
+            panelTablero.setActivo(false);
+            return true;
+        }
+        if (enJaque) {
+            anotar("     ¡Jaque!");
+        }
+        return false;
+    }
+
+    private void nuevaPartida() {
+        tabla = new Tabla();
+        tabla.posicionInicial();
+        panelTablero.setTabla(tabla);
+        registro.setText("");
+        etiquetaEstado.setText("Tu turno (blancas)");
+        panelTablero.setActivo(true);
+    }
+
+    private void anotar(String texto) {
+        registro.append(texto + "\n");
+        registro.setCaretPosition(registro.getDocument().getLength());
+    }
+}

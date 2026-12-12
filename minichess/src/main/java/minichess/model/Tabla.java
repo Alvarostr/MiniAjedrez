@@ -60,6 +60,15 @@ public class Tabla {
         }
         return null;
     }
+    public Tabla copiar() {
+        Tabla copia = new Tabla();
+        for (int fila = 0; fila < TAMANO; fila++) {
+            for (int col = 0; col < TAMANO; col++) {
+                copia.casillas[fila][col] = casillas[fila][col];
+            }
+        }
+        return copia;
+    }
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
