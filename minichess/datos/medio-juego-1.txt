@@ -1,0 +1,7 @@
+# Un caballo negro en c3 ataca a la dama y al caballo blancos.
+# El peón blanco de b2 puede capturarlo. Mueven las blancas.
+r . b q k
+p p . . p
+. . n p .
+. P . P P
+R N B Q K

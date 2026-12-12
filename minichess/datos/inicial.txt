@@ -1,0 +1,6 @@
+# Posición inicial de Gardner. Mueven las blancas.
+r n b q k
+p p p p p
+. . . . .
+P P P P P
+R N B Q K

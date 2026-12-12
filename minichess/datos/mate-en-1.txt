@@ -1,0 +1,6 @@
+# Mate en una jugada para las blancas.
+k . . . .
+. . . . .
+. K . . .
+. . . . .
+. . . . R

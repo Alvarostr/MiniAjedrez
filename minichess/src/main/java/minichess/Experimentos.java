@@ -2,9 +2,9 @@ package minichess;
 
 import minichess.engine.*;
 import minichess.model.*;
-
 import java.util.List;
-
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class Experimentos {
     public static void main(String[] args) {
@@ -63,6 +63,21 @@ public class Experimentos {
         Jugador material4 = new Jugador("Material", 4, true, false);
         Jugador posicional4 = new Jugador("Posicional", 4, true, true);
         Torneo.enfrentar(posicional4, material4, 100, 6);
+
+        System.out.println("\n--- Carga de posiciones ---");
+        String[] archivos = {"inicial", "medio-juego-1", "mate-en-1", "final-coronacion"};
+        for (String nombre : archivos) {
+            try {
+                Tabla t = Posiciones.desdeArchivo(Path.of("datos", nombre + ".txt"));
+                System.out.println(nombre + ":\n" + t);
+                Minimax.Resultado r = new AlfaBeta(true, true).mejorMovimiento(t, Color.BLANCAS, 4);
+                System.out.println("Mejor jugada de las blancas: " + r.movimiento().notacion()
+                        + "  valor=" + r.valor() + "\n");
+            } catch (IOException | IllegalArgumentException e) {
+                System.out.println(nombre + " -> error: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+                System.out.println("   (se buscó en: " + Path.of("datos").toAbsolutePath() + ")");
+            }
+        }
     }
 
 
