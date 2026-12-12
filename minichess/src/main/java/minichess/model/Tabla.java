@@ -68,6 +68,25 @@ public class Tabla {
             }
         }
         return copia;
+
+    }
+    public String aTexto() {
+        StringBuilder sb = new StringBuilder();
+        for (int fila = 0; fila < TAMANO; fila++) {
+            for (int col = 0; col < TAMANO; col++) {
+                Pieza p = casillas[fila][col];
+                if (p == null) {
+                    sb.append('.');
+                } else {
+                    sb.append(p.simbolo());
+                }
+                if (col < TAMANO - 1) {
+                    sb.append(' ');
+                }
+            }
+            sb.append('\n');
+        }
+        return sb.toString();
     }
     @Override
     public String toString() {

@@ -23,6 +23,12 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
 import java.util.ArrayList;
+import minichess.engine.Posiciones;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import java.io.File;
+import java.io.IOException;
 
 
 public class VentanaPrincipal extends JFrame {
@@ -36,6 +42,8 @@ public class VentanaPrincipal extends JFrame {
     private final JComboBox<Integer> comboProfundidad;
     private final JButton botonNueva;
     private final JButton botonComparar;
+    private final JButton botonCargar;
+    private final JButton botonEditar;
     private boolean partidaTerminada = false;
     private final JLabel etiquetaEstado;
     private final JTextArea registro;
@@ -67,6 +75,10 @@ public class VentanaPrincipal extends JFrame {
         registro.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         botonComparar = new JButton("Comparar algoritmos (posición actual)");
         botonComparar.addActionListener(e -> compararAlgoritmos());
+        botonCargar = new JButton("Cargar posición desde archivo...");
+        botonCargar.addActionListener(e -> cargarArchivo());
+        botonEditar = new JButton("Editar posición...");
+        botonEditar.addActionListener(e -> editarPosicion());
         JPanel controles = new JPanel(new GridLayout(0, 1, 0, 6));
         controles.add(new JLabel("Algoritmo del ordenador:"));
         controles.add(comboAlgoritmo);
@@ -74,6 +86,8 @@ public class VentanaPrincipal extends JFrame {
         controles.add(comboProfundidad);
         controles.add(botonNueva);
         controles.add(botonComparar);
+        controles.add(botonCargar);
+        controles.add(botonEditar);
         controles.add(etiquetaEstado);
         controles.add(new JLabel("Registro de jugadas:"));
 
@@ -109,8 +123,7 @@ public class VentanaPrincipal extends JFrame {
 
     private void moverOrdenador() {
         panelTablero.setActivo(false);
-        botonNueva.setEnabled(false);
-        botonComparar.setEnabled(false);
+        activarBotones(false);
         etiquetaEstado.setText("El ordenador está pensando...");
 
         final Tabla copia = tabla.copiar();
@@ -143,8 +156,7 @@ public class VentanaPrincipal extends JFrame {
                 } catch (Exception ex) {
                     etiquetaEstado.setText("Error: " + ex.getMessage());
                 } finally {
-                    botonNueva.setEnabled(true);
-                    botonComparar.setEnabled(true);
+                    activarBotones(true);
                 }
             }
         };
@@ -193,8 +205,7 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
 
-        botonComparar.setEnabled(false);
-        botonNueva.setEnabled(false);
+        activarBotones(false);
         panelTablero.setActivo(false);
         etiquetaEstado.setText("Comparando algoritmos...");
 
@@ -238,9 +249,7 @@ public class VentanaPrincipal extends JFrame {
                 } catch (Exception ex) {
                     etiquetaEstado.setText("Error: " + ex.getMessage());
                 } finally {
-                    botonComparar.setEnabled(true);
-                    botonNueva.setEnabled(true);
-                    botonComparar.setEnabled(true);
+                    activarBotones(true);
                     panelTablero.setActivo(true);
                     etiquetaEstado.setText("Tu turno (blancas)");
                 }
@@ -281,4 +290,67 @@ public class VentanaPrincipal extends JFrame {
         registro.append(texto + "\n");
         registro.setCaretPosition(registro.getDocument().getLength());
     }
+    private void activarBotones(boolean activo) {
+        botonNueva.setEnabled(activo);
+        botonComparar.setEnabled(activo);
+        botonCargar.setEnabled(activo);
+        botonEditar.setEnabled(activo);
+
+}
+    private void cargarArchivo() {
+        File carpetaDatos = new File("datos");
+        if (!carpetaDatos.isDirectory()) {
+            carpetaDatos = new File("minichess/datos");
+        }
+        JFileChooser selector = new JFileChooser(carpetaDatos);
+        selector.setFileFilter(new FileNameExtensionFilter("Posiciones (*.txt)", "txt"));
+        int opcion = selector.showOpenDialog(this);
+        if (opcion != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try {
+            Tabla nueva = Posiciones.desdeArchivo(selector.getSelectedFile().toPath());
+            aplicarPosicion(nueva);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo leer el archivo: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Posición no válida", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void editarPosicion() {
+        JTextArea area = new JTextArea(tabla.aTexto(), 6, 14);
+        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 18));
+
+        JPanel contenido = new JPanel(new BorderLayout(0, 8));
+        contenido.add(new JLabel("<html>Mayúsculas = blancas, minúsculas = negras, . = casilla vacía.<br>"
+                + "Después de aceptar, mueven las blancas.</html>"), BorderLayout.NORTH);
+        contenido.add(area, BorderLayout.CENTER);
+
+        int opcion = JOptionPane.showConfirmDialog(this, contenido, "Editar posición",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (opcion != JOptionPane.OK_OPTION) {
+            return;
+        }
+        try {
+            aplicarPosicion(Posiciones.desdeTexto(area.getText()));
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Posición no válida", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void aplicarPosicion(Tabla nueva) {
+        tabla = nueva;
+        panelTablero.setTabla(tabla);
+        registro.setText("");
+        partidaTerminada = false;
+        anotar("Posición cargada. Mueven las blancas.");
+        etiquetaEstado.setText("Tu turno (blancas)");
+        panelTablero.setActivo(true);
+        comprobarFin(HUMANO);
+    }
+
 }
