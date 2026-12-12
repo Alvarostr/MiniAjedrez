@@ -18,6 +18,12 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
+import javax.swing.JDialog;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+import java.awt.Dimension;
+import java.util.ArrayList;
+
 
 public class VentanaPrincipal extends JFrame {
 
@@ -29,6 +35,8 @@ public class VentanaPrincipal extends JFrame {
     private final JComboBox<Algoritmo> comboAlgoritmo;
     private final JComboBox<Integer> comboProfundidad;
     private final JButton botonNueva;
+    private final JButton botonComparar;
+    private boolean partidaTerminada = false;
     private final JLabel etiquetaEstado;
     private final JTextArea registro;
 
@@ -57,13 +65,15 @@ public class VentanaPrincipal extends JFrame {
         registro.setLineWrap(true);
         registro.setWrapStyleWord(true);
         registro.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-
+        botonComparar = new JButton("Comparar algoritmos (posición actual)");
+        botonComparar.addActionListener(e -> compararAlgoritmos());
         JPanel controles = new JPanel(new GridLayout(0, 1, 0, 6));
         controles.add(new JLabel("Algoritmo del ordenador:"));
         controles.add(comboAlgoritmo);
         controles.add(new JLabel("Profundidad de búsqueda:"));
         controles.add(comboProfundidad);
         controles.add(botonNueva);
+        controles.add(botonComparar);
         controles.add(etiquetaEstado);
         controles.add(new JLabel("Registro de jugadas:"));
 
@@ -100,6 +110,7 @@ public class VentanaPrincipal extends JFrame {
     private void moverOrdenador() {
         panelTablero.setActivo(false);
         botonNueva.setEnabled(false);
+        botonComparar.setEnabled(false);
         etiquetaEstado.setText("El ordenador está pensando...");
 
         final Tabla copia = tabla.copiar();
@@ -133,13 +144,14 @@ public class VentanaPrincipal extends JFrame {
                     etiquetaEstado.setText("Error: " + ex.getMessage());
                 } finally {
                     botonNueva.setEnabled(true);
+                    botonComparar.setEnabled(true);
                 }
             }
         };
         trabajador.execute();
     }
 
-    /** Comprueba si quien tiene el turno puede mover. Devuelve true si la partida ha terminado. */
+    // Comprueba si quien tiene el turno puede mover. Devuelve true si la partida ha terminado.
     private boolean comprobarFin(minichess.model.Color quienMueve) {
         List<Movimiento> legales = GeneradorMovimientos.generarLegales(tabla, quienMueve);
         boolean enJaque = GeneradorMovimientos.reyEnJaque(tabla, quienMueve);
@@ -153,9 +165,12 @@ public class VentanaPrincipal extends JFrame {
                 }
             } else {
                 etiquetaEstado.setText("Ahogado: tablas");
+
             }
+            partidaTerminada = true;
             panelTablero.setActivo(false);
             return true;
+
         }
         if (enJaque) {
             anotar("     ¡Jaque!");
@@ -170,6 +185,96 @@ public class VentanaPrincipal extends JFrame {
         registro.setText("");
         etiquetaEstado.setText("Tu turno (blancas)");
         panelTablero.setActivo(true);
+        partidaTerminada = false;
+    }
+    private void compararAlgoritmos() {
+        if (partidaTerminada) {
+            etiquetaEstado.setText("La partida ha terminado: no hay nada que comparar");
+            return;
+        }
+
+        botonComparar.setEnabled(false);
+        botonNueva.setEnabled(false);
+        panelTablero.setActivo(false);
+        etiquetaEstado.setText("Comparando algoritmos...");
+
+        final Tabla copia = tabla.copiar();
+        final int profundidad = (Integer) comboProfundidad.getSelectedItem();
+
+        SwingWorker<List<Object[]>, Void> trabajador = new SwingWorker<List<Object[]>, Void>() {
+            @Override
+            protected List<Object[]> doInBackground() {
+                List<Object[]> filas = new ArrayList<>();
+                long nodosMinimax = 1;
+
+                for (Algoritmo alg : Algoritmo.values()) {
+                    // una búsqueda superficial que no se mide
+                    alg.buscar(copia, HUMANO, Math.min(profundidad, 3));
+
+                    // busqueda medida
+                    Minimax.Resultado r = alg.buscar(copia, HUMANO, profundidad);
+
+                    if (alg == Algoritmo.MINIMAX) {
+                        nodosMinimax = r.nodos();
+                    }
+                    double porcentaje = 100.0 * r.nodos() / nodosMinimax;
+
+                    filas.add(new Object[]{
+                            alg.toString(),
+                            r.movimiento().notacion(),
+                            r.valor(),
+                            r.nodos(),
+                            r.tiempoMs(),
+                            String.format("%.1f %%", porcentaje)
+                    });
+                }
+                return filas;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    mostrarTabla(get(), profundidad);
+                } catch (Exception ex) {
+                    etiquetaEstado.setText("Error: " + ex.getMessage());
+                } finally {
+                    botonComparar.setEnabled(true);
+                    botonNueva.setEnabled(true);
+                    botonComparar.setEnabled(true);
+                    panelTablero.setActivo(true);
+                    etiquetaEstado.setText("Tu turno (blancas)");
+                }
+            }
+        };
+        trabajador.execute();
+    }
+
+    private void mostrarTabla(List<Object[]> filas, int profundidad) {
+        String[] columnas = {"Algoritmo", "Jugada", "Valor", "Nodos", "Tiempo (ms)", "Nodos vs Minimax"};
+
+        DefaultTableModel modelo = new DefaultTableModel(filas.toArray(new Object[0][]), columnas) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+
+        JTable tablaResultados = new JTable(modelo);
+        tablaResultados.setRowHeight(24);
+        tablaResultados.getColumnModel().getColumn(0).setPreferredWidth(260);
+        tablaResultados.setPreferredScrollableViewportSize(new Dimension(900, 120));
+
+        JLabel nota = new JLabel("<html>Posición actual, turno de las blancas, profundidad " + profundidad + ".<br>"
+                + "El valor del último algoritmo no es comparable con los otros: incluye bonus posicionales.</html>");
+        nota.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+
+        JDialog dialogo = new JDialog(this, "Comparación de algoritmos", true);
+        dialogo.setLayout(new BorderLayout());
+        dialogo.add(new JScrollPane(tablaResultados), BorderLayout.CENTER);
+        dialogo.add(nota, BorderLayout.SOUTH);
+        dialogo.pack();
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setVisible(true);
     }
 
     private void anotar(String texto) {
