@@ -141,22 +141,23 @@ Nodos explorados a **profundidad 5**, jugando las blancas:
 
 | Algoritmo | `inicial.txt` | `medio-juego-1.txt` |
 |---|---|---|
-| Minimax (material) | 43.990 | 326.657 |
-| AlfaBeta (material) | 2.476 | 9.464 |
-| AlfaBeta + ordenación (material) | 880 | 2.550 |
-| AlfaBeta + ordenación + posicional | 1.278 | 2.802 |
+| Minimax (material) | [por medir] | 164.495 |
+| AlfaBeta (material) | 3.888 | 8.256 |
+| AlfaBeta + ordenación (material) | 1.088 | 1.532 |
+| AlfaBeta + ordenación + posicional | 1.251 | 1.756 |
 
-- Minimax, AlfaBeta y AlfaBeta + ordenación devuelven **la misma jugada y el mismo valor** en todas las profundidades probadas (1 a 5 en la posición inicial); solo cambia el número de nodos.
-- La versión posicional puede elegir otra jugada y su valor está en otra escala (incluye los bonus), por lo que solo se comparan jugadas, no valores. En esta versión la poda corta algo menos (más nodos que la versión de material ordenada).
+- En `medio-juego-1.txt`, las tres versiones de material devuelven la misma jugada (b2-c3) y el mismo valor (200). La posicional elige d2-c3, otra captura del mismo caballo, y su valor está en otra escala (incluye los bonus), por lo que solo se comparan jugadas, no valores.
+- En `inicial.txt`, alfa-beta con y sin ordenación devuelven el mismo valor y la misma jugada en las profundidades 1 a 6, y la ordenación reduce los nodos entre 1,8 y 4,7 veces (a profundidad 6: 13.526 contra 2.865).
+- En medio juego, la poda junto con la ordenación explora unas 107 veces menos nodos que minimax. La versión posicional explora algo más que la de material ordenada, porque con una evaluación más fina la poda corta menos.
 
-**Torneo entre motores** (`Experimentos`): 100 aperturas con 6 jugadas aleatorias reproducibles (semilla fija), cada una jugada dos veces con los colores intercambiados (200 partidas), límite de 100 medias jugadas. Mismo motor en ambos bandos (alfa-beta con ordenación); solo cambia la evaluación.
+**Torneo entre motores** (`Experimentos`): 100 aperturas con 6 jugadas aleatorias reproducibles (semilla fija), cada una jugada dos veces con los colores intercambiados (200 partidas), con un límite de 100 medias jugadas. El motor es el mismo en ambos bandos (alfa-beta con ordenación) y solo cambia la evaluación.
 
 | Profundidad | Gana posicional | Gana material | Ahogado | Sin resolver (límite de jugadas) |
 |---|---|---|---|---|
-| 3 | 50 | 41 | 0 | 109 |
-| 4 | 56 | 29 | 2 | 113 |
+| 3 | 61 | 46 | 4 | 89 |
+| 4 | 70 | 37 | 3 | 90 |
 
-Con profundidad 3 la diferencia no es concluyente; con profundidad 4 hay evidencia favorable a la evaluación posicional, aunque las partidas no son independientes (motores deterministas y aperturas jugadas con ambos colores). Más de la mitad de las partidas no se resuelven en el límite de jugadas, y subir de profundidad 3 a 4 no lo ha reducido.
+Con profundidad 3 la diferencia no es concluyente. Con profundidad 4 hay evidencia favorable a la evaluación posicional, aunque las partidas no son independientes (motores deterministas y aperturas jugadas con ambos colores). Casi la mitad de las partidas no se resuelven en el límite de jugadas, y subir de profundidad 3 a 4 no lo ha reducido.
 
 ### Cómo reproducir la comparación
 
