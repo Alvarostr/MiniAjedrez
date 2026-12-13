@@ -141,14 +141,13 @@ Nodos explorados a **profundidad 5**, jugando las blancas:
 
 | Algoritmo | `inicial.txt` | `medio-juego-1.txt` |
 |---|---|---|
-| Minimax (material) | [por medir] | 164.495 |
+| Minimax (material) | 46.179 | 164.495 |
 | AlfaBeta (material) | 3.888 | 8.256 |
 | AlfaBeta + ordenación (material) | 1.088 | 1.532 |
 | AlfaBeta + ordenación + posicional | 1.251 | 1.756 |
 
-- En `medio-juego-1.txt`, las tres versiones de material devuelven la misma jugada (b2-c3) y el mismo valor (200). La posicional elige d2-c3, otra captura del mismo caballo, y su valor está en otra escala (incluye los bonus), por lo que solo se comparan jugadas, no valores.
-- En `inicial.txt`, alfa-beta con y sin ordenación devuelven el mismo valor y la misma jugada en las profundidades 1 a 6, y la ordenación reduce los nodos entre 1,8 y 4,7 veces (a profundidad 6: 13.526 contra 2.865).
-- En medio juego, la poda junto con la ordenación explora unas 107 veces menos nodos que minimax. La versión posicional explora algo más que la de material ordenada, porque con una evaluación más fina la poda corta menos.
+- En ambas posiciones, las tres versiones de material devuelven la misma jugada y el mismo valor a profundidad 5: `a2-a3` con valor 0 en `inicial.txt` y `b2-c3` con valor 200 en `medio-juego-1.txt`.
+- La versión posicional elige otra jugada (`c2-c3` en la inicial y `d2-c3` en medio juego, otra captura del mismo caballo) y su valor está en otra escala (incluye los bonus), por lo que solo se comparan jugadas, no valores.
 
 **Torneo entre motores** (`Experimentos`): 100 aperturas con 6 jugadas aleatorias reproducibles (semilla fija), cada una jugada dos veces con los colores intercambiados (200 partidas), con un límite de 100 medias jugadas. El motor es el mismo en ambos bandos (alfa-beta con ordenación) y solo cambia la evaluación.
 
