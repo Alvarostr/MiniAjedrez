@@ -29,15 +29,17 @@ public class Experimentos {
         Tabla juego = new Tabla();
         juego.posicionInicial();
 
-        // System.out.println("\n--- AlfaBeta sin ordenar vs AlfaBeta ordenando ---");
-        // for (int prof = 1; prof <= 6; prof++) {
-        // Minimax.Resultado a = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
-        //  Minimax.Resultado b = new AlfaBeta(true).mejorMovimiento(juego, Color.BLANCAS, prof);
-        //  System.out.println("Prof " + prof
-        //    + " | Sin ordenar: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
-        //    + " | Ordenando: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
-        //    + " | mismo valor: " + (a.valor() == b.valor())
-        //    + " | jugadas: " + a.movimiento() + " / " + b.movimiento());
+         System.out.println("\n--- AlfaBeta sin ordenar vs AlfaBeta ordenando ---");
+         for (int prof = 1; prof <= 6; prof++) {
+         Minimax.Resultado a = new AlfaBeta().mejorMovimiento(juego, Color.BLANCAS, prof);
+          Minimax.Resultado b = new AlfaBeta(true).mejorMovimiento(juego, Color.BLANCAS, prof);
+          System.out.println("Prof " + prof
+            + " | Sin ordenar: " + a.nodos() + " nodos, " + a.tiempoMs() + " ms"
+            + " | Ordenando: " + b.nodos() + " nodos, " + b.tiempoMs() + " ms"
+            + " | mismo valor: " + (a.valor() == b.valor())
+            + " | jugadas: " + a.movimiento() + " / " + b.movimiento());
+
+             }
 
         System.out.println("\n--- Evaluación material vs posicional (AlfaBeta con ordenación) ---");
         for (int prof = 1; prof <= 5; prof++) {
@@ -60,8 +62,12 @@ public class Experimentos {
         System.out.println("Caballo en el centro: " + Evaluador.evaluar(centro, Color.BLANCAS));
         System.out.println("Caballo en la esquina: " + Evaluador.evaluar(esquina, Color.BLANCAS));
 
-        Jugador material4 = new Jugador("Material", 4, true, false);
-        Jugador posicional4 = new Jugador("Posicional", 4, true, true);
+        Jugador material3 = new Jugador("Material prof 3", 3, true, false);
+        Jugador posicional3 = new Jugador("Posicional prof 3", 3, true, true);
+        Torneo.enfrentar(posicional3, material3, 100, 6);
+
+        Jugador material4 = new Jugador("Material prof 4", 4, true, false);
+        Jugador posicional4 = new Jugador("Posicional prof 4", 4, true, true);
         Torneo.enfrentar(posicional4, material4, 100, 6);
 
         System.out.println("\n--- Carga de posiciones ---");

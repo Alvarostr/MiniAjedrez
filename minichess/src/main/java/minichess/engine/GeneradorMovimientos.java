@@ -35,7 +35,7 @@ public class GeneradorMovimientos {
                     case CABALLO -> saltar(tabla, p, fila, col, SALTOS_CABALLO, movimientos);
                     case REY -> saltar(tabla, p, fila, col, DIR_TODAS, movimientos);
                     case TORRE -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
-                    case ALFIL -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
+                    case ALFIL -> deslizar(tabla, p, fila, col, DIR_DIAGONALES, movimientos);
                     case DAMA -> deslizar(tabla, p, fila, col, DIR_RECTAS, movimientos);
                     case PEON -> peon(tabla, p, fila, col, movimientos);
                 }
